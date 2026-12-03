@@ -122,7 +122,23 @@
       font-size: 20px;
     }
     .evaluation-settings {
+      margin-bottom: 16px;
       padding-left: 24px;
+    }
+    .concept-figure {
+      max-width: var(--content-width);
+      margin: 24px auto 0;
+    }
+    .concept-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .concept-figure figcaption {
+      margin-top: 12px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
     }
     .evaluation-settings li + li {
       margin-top: 4px;
@@ -158,6 +174,22 @@
         <li><strong>Baseline analysis.</strong> We evaluate three long-term motion generators and investigate how training with earlier text context affects their performance.</li>
       </ul>
     </section>
+    <section class="paper-section shaded" aria-labelledby="multi-segment-heading">
+      <h2 id="multi-segment-heading">Multi-segment Instructions</h2>
+      <p class="paper-copy">Describing an entire motion in one instruction becomes cumbersome as the sequence grows. Generating sequences longer than those seen during training can also be difficult. With multi-segment instructions, the user supplies an ordered series of shorter instructions, each with a duration. Each instruction guides one segment, and the segments form a continuous motion.</p>
+      <figure class="concept-figure">
+        <img src="assets/multi-segment-instructions.webp" width="1800" height="554" alt="A single long instruction compared with four timed instructions on a shared motion timeline." loading="lazy">
+        <figcaption>Four instructions guide successive segments of the same motion: walk forward, turn left, run forward, and jump forward.</figcaption>
+      </figure>
+    </section>
+    <section class="paper-section" aria-labelledby="anaphoric-composition-heading">
+      <h2 id="anaphoric-composition-heading">Anaphoric Composition</h2>
+      <p class="paper-copy">Users often leave out details they have already specified. We call a sequence of instructions an <strong>anaphoric composition</strong> when earlier instructions make a later motion more specific. For example, in &ldquo;raise the left hand to salute,&rdquo; &ldquo;walk while saluting,&rdquo; and &ldquo;sit down,&rdquo; the first instruction establishes which hand should remain raised during the second.</p>
+      <figure class="concept-figure">
+        <img src="assets/anaphoric-composition.webp" width="1800" height="647" alt="An arrow links the left-hand salute to the walking instruction. DoubleTake and FlowMDM both drop the salute in the walking segment." loading="lazy">
+        <figcaption>DoubleTake and FlowMDM both drop the left-hand salute during the walking segment in this example.</figcaption>
+      </figure>
+    </section>
     <section class="dataset" aria-labelledby="dataset-heading">
       <h2 id="dataset-heading">Dataset</h2>
       <video class="dataset-intro" controls playsinline preload="metadata" width="960" height="540" aria-label="ELMA dataset introduction">
@@ -179,16 +211,19 @@
     </section>
     <section class="benchmark" aria-labelledby="benchmark-heading">
       <h2 id="benchmark-heading">ELMABench</h2>
-      <p>ELMABench evaluates long-term motion generation from multi-segment instructions, focusing on cases where earlier descriptions provide useful context for interpreting later ones. The benchmark samples 1,000 clips from the ELMA test split. Each example pairs six 5-second instructions with a continuous 30-second reference motion. We compare independent (T2M) and anaphoric (A2M) instruction settings using DoubleTake, FlowMDM, and UniMotion. Evaluation is restricted to anaphoric target segments, assessing motion quality and text alignment where cross-segment context matters.</p>
+      <p>ELMABench uses 1,000 clips sampled from the ELMA test split. Each example pairs six 5-second instructions with a continuous 30-second reference motion. The task is to generate a continuous motion that follows the instructions and preserves the relevant context across segments.</p>
       <h3>Evaluation Settings</h3>
       <ul class="paper-copy evaluation-settings">
-        <li><strong>T2M → T2M.</strong> Train and generate with self-contained instructions.</li>
-        <li><strong>T2M → A2M.</strong> Train with self-contained instructions and introduce earlier text context during inference.</li>
-        <li><strong>A2M → A2M.</strong> Fine-tune on ELMA with context and use the same conditioning at inference. The A2M baselines combine the current and preceding text embeddings using a weighted sum.</li>
+        <li><strong>Independent Text-to-Motion (T2M).</strong> Each instruction is self-contained. The model receives the current instruction as the text input for its segment.</li>
+        <li><strong>Anaphoric Text-to-Motion (A2M).</strong> The model receives the current instruction and all preceding instructions. Earlier context can clarify which action, pose, or object state to carry forward.</li>
       </ul>
+      <p>We compute FID, R-Precision@3, Matching Score, and Diversity only on the segments labeled as anaphoric, where earlier instructions provide relevant context.</p>
     </section>
     <section class="paper-section shaded" aria-labelledby="results-heading">
       <h2 id="results-heading">Results</h2>
+      <h3>Experimental Setup</h3>
+      <p class="paper-copy">We compare DoubleTake, FlowMDM, and UniMotion under three training and inference configurations. T2M → T2M uses independent instructions throughout. T2M → A2M adds earlier text context at inference. A2M → A2M uses context during fine-tuning on ELMA and at inference. Our A2M baseline implementation conditions each segment on a weighted sum of its own text embedding and the embeddings of all preceding instructions.</p>
+      <h3>Quantitative Results</h3>
       <p class="paper-copy">DoubleTake and FlowMDM achieve lower FID and higher R-Precision@3 after A2M fine-tuning than in either setting with T2M training. Introducing context only at inference worsens both metrics for all three baselines. UniMotion achieves its best scores on both metrics under T2M training and inference.</p>
       <div class="benchmark-table-scroll" role="region" aria-label="ELMABench results, scroll horizontally to see all metrics" tabindex="0">
         <table class="benchmark-table" aria-describedby="benchmark-table-key">
