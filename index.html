@@ -212,14 +212,13 @@
     </section>
     <section class="paper-section" aria-labelledby="anaphoric-composition-heading">
       <h2 id="anaphoric-composition-heading">Anaphoric Composition</h2>
-      <p class="paper-copy">Users often leave out details they gave in earlier instructions. We call it <strong>anaphoric composition</strong> when an earlier instruction helps the model understand a later one. For example, &ldquo;raise the left hand to salute&rdquo; tells the model which hand to keep raised when the next instruction is &ldquo;walk while saluting.&rdquo;</p>
+      <p class="paper-copy">Users often leave out details they gave in earlier instructions. We call it <strong>anaphoric composition</strong> when an earlier instruction helps the model understand a later one. For example, &ldquo;raise the left hand to salute&rdquo; tells the model which hand to keep raised when the next instruction is &ldquo;walk while saluting.&rdquo; Existing methods struggle to use earlier instructions to preserve details like these in later motion segments.</p>
       <figure class="concept-figure">
         <img src="assets/anaphoric-composition.webp" width="1800" height="647" alt="An arrow links the left-hand salute to the walking instruction. DoubleTake and FlowMDM both drop the salute in the walking segment." loading="lazy">
-        <figcaption>DoubleTake and FlowMDM both drop the left-hand salute during the walking segment in this example.</figcaption>
       </figure>
       <h3>Why Existing Methods Struggle</h3>
       <ul class="paper-copy explanation-list">
-        <li><strong>Training datasets.</strong> BABEL mainly uses action labels, and OpenT2M captions each segment independently. Without explicit links between instructions, models have few examples of which details to carry over from earlier segments.</li>
+        <li><strong>Datasets.</strong> Existing datasets often use action labels or describe each segment independently. Their annotations rarely make it clear how an earlier instruction helps explain a later one. For example, BABEL mainly uses action labels, and OpenT2M captions each segment independently.</li>
         <li><strong>Benchmarks.</strong> Existing benchmarks typically treat instructions as independent and report scores for motion quality and text alignment across segments. These scores can miss whether the model kept the left-hand salute while walking.</li>
       </ul>
     </section>
