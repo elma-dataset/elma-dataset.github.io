@@ -71,6 +71,65 @@
     .benchmark-table .context-trained{background:#f8fafc}
     .benchmark-table-key{max-width:var(--content-width);margin:12px auto 0;font-size:13px;line-height:1.6;color:#64748b}
     @media(max-width:560px){.benchmark{padding:48px 20px}}
+    .paper-section {
+      padding: 64px 28px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .paper-section.shaded {
+      background: #f8fafc;
+    }
+    .paper-section h2 {
+      position: relative;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 32px;
+      padding-bottom: 16px;
+      color: #1e293b;
+    }
+    .paper-section h2::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(135deg,#f093fb 0%,#f5576c 100%);
+    }
+    .paper-copy {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      color: #4a4a4a;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    .paper-copy + .paper-copy {
+      margin-top: 16px;
+    }
+    .contribution-list {
+      padding-left: 24px;
+    }
+    .contribution-list li + li {
+      margin-top: 8px;
+    }
+    .benchmark h3, .paper-section h3 {
+      max-width: var(--content-width);
+      margin: 24px auto 8px;
+      color: #1e293b;
+      font-size: 20px;
+    }
+    .evaluation-settings {
+      padding-left: 24px;
+    }
+    .evaluation-settings li + li {
+      margin-top: 4px;
+    }
+    @media (max-width: 560px) {
+      .paper-section { padding: 48px 20px; }
+    }
   </style>
 </head>
 <body>
@@ -89,6 +148,15 @@
     <section class="abstract" aria-labelledby="abstract-heading">
       <h2 id="abstract-heading">Abstract</h2>
       <p>Text-guided long-term human motion generation is essential for applications such as continuously operating digital avatars. Despite recent progress on short clips, existing models struggle with multi-segment instructions that involve anaphora, where constraints established in earlier segments must be preserved over time. In this paper, we introduce a novel task of long-term motion generation from such anaphoric compositions. To address this gap, we present ELMA, an episodic long-term motion dataset with dense segment-level annotations that preserve cross-segment dependencies. Built via a fully automated collection and filtering pipeline, ELMA extracts high-quality, continuous 30-second clips from in-the-wild videos, capturing the episodic narratives necessary for long-range state modeling. Using ELMA, we benchmark representative long-term motion generation models under independent and anaphoric instruction settings, and study whether contextual fine-tuning improves long-range state modeling. Our extensive experiments provide insights into the capabilities and limitations of existing models in handling context-dependent instructions. These findings highlight the challenge of modeling cross-segment dependencies and offer valuable directions for developing more coherent and semantically consistent long-term motion generation models.</p>
+    </section>
+    <section class="paper-section" aria-labelledby="contributions-heading">
+      <h2 id="contributions-heading">Contributions</h2>
+      <ul class="paper-copy contribution-list">
+        <li><strong>Task.</strong> Anaphoric text-to-motion (A2M) asks models to generate continuous motion when earlier instructions clarify actions, poses, or object states in later ones.</li>
+        <li><strong>Dataset.</strong> The paper reports 13,200 continuous 30-second 3D motion clips (110 hours), with captions for each five-second segment and labels linking dependent segments.</li>
+        <li><strong>Benchmark.</strong> ELMABench compares generation from independent and anaphoric instructions, with metrics computed on the segments labeled as anaphoric.</li>
+        <li><strong>Baseline analysis.</strong> We evaluate three long-term motion generators and investigate how training with earlier text context affects their performance.</li>
+      </ul>
     </section>
     <section class="dataset" aria-labelledby="dataset-heading">
       <h2 id="dataset-heading">Dataset</h2>
@@ -111,7 +179,17 @@
     </section>
     <section class="benchmark" aria-labelledby="benchmark-heading">
       <h2 id="benchmark-heading">ELMABench</h2>
-      <p>ELMABench evaluates long-term motion generation from multi-segment instructions, focusing on cases where earlier descriptions provide useful context for interpreting later ones. Each example pairs six 5-second instructions with a continuous 30-second reference motion. We compare independent (T2M) and anaphoric (A2M) instruction settings using DoubleTake, FlowMDM, and UniMotion. Evaluation is restricted to anaphoric target segments, assessing motion quality and text alignment where cross-segment context matters.</p>
+      <p>ELMABench evaluates long-term motion generation from multi-segment instructions, focusing on cases where earlier descriptions provide useful context for interpreting later ones. The benchmark samples 1,000 clips from the ELMA test split. Each example pairs six 5-second instructions with a continuous 30-second reference motion. We compare independent (T2M) and anaphoric (A2M) instruction settings using DoubleTake, FlowMDM, and UniMotion. Evaluation is restricted to anaphoric target segments, assessing motion quality and text alignment where cross-segment context matters.</p>
+      <h3>Evaluation Settings</h3>
+      <ul class="paper-copy evaluation-settings">
+        <li><strong>T2M → T2M.</strong> Train and generate with self-contained instructions.</li>
+        <li><strong>T2M → A2M.</strong> Train with self-contained instructions and introduce earlier text context during inference.</li>
+        <li><strong>A2M → A2M.</strong> Fine-tune on ELMA with context and use the same conditioning at inference. The A2M baselines combine the current and preceding text embeddings using a weighted sum.</li>
+      </ul>
+    </section>
+    <section class="paper-section shaded" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+      <p class="paper-copy">DoubleTake and FlowMDM achieve lower FID and higher R-Precision@3 after A2M fine-tuning than in either setting with T2M training. Introducing context only at inference worsens both metrics for all three baselines. UniMotion achieves its best scores on both metrics under T2M training and inference.</p>
       <div class="benchmark-table-scroll" role="region" aria-label="ELMABench results, scroll horizontally to see all metrics" tabindex="0">
         <table class="benchmark-table" aria-describedby="benchmark-table-key">
           <caption>Comparison of training and inference settings on ELMABench. T2M uses independent instructions, while A2M incorporates preceding context.</caption>
@@ -131,6 +209,13 @@
         </table>
       </div>
       <div class="benchmark-table-key" id="benchmark-table-key">↓ Lower is better. ↑ Higher is better. → Closer to GT is better. Bold indicates the best FID and R-P@3 within each model.</div>
+      <h3>Limitations</h3>
+      <p class="paper-copy">Automatic captions can miss subtle object interactions or confuse the left and right hands. The benchmark uses standard motion quality and text alignment metrics on anaphoric segments, so the scores provide an indirect view of whether each contextual constraint was followed.</p>
+    </section>
+    <section class="paper-section" aria-labelledby="acknowledgments-heading">
+      <h2 id="acknowledgments-heading">Acknowledgments</h2>
+      <p class="paper-copy">We thank Yuma Ono, Yugo Nishiyama, and Yu Hirose for supporting the development of ELMA through data annotation and engineering.</p>
+      <p class="paper-copy">Partial funding for this work came from the JSPS Grant-in-Aid for Challenging Research (Exploratory), grant 24K22296, and the JST FOREST Program, grant JPMJFR242I. Dixin Yang received support from JST SPRING (JPMJSP2123), and Kotaro Amaya received support from JST BOOST (JPMJBS2409).</p>
     </section>
     <section class="bibtex" id="BibTeX" aria-labelledby="bibtex-heading">
       <div class="bibtex-content">
